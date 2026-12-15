@@ -172,8 +172,13 @@ def login(teacher: TeacherLogin):
     ):
         raise HTTPException(status_code=401, detail="Invalid username or password")
 
+    now = time.time()
+    for expired_session, expires_at in list(teacher_sessions.items()):
+        if expires_at <= now:
+            teacher_sessions.pop(expired_session, None)
+
     session_id = secrets.token_urlsafe(32)
-    teacher_sessions[session_id] = time.time() + SESSION_DURATION_SECONDS
+    teacher_sessions[session_id] = now + SESSION_DURATION_SECONDS
     response = JSONResponse({"message": "Logged in"})
     response.set_cookie(
         key=SESSION_COOKIE,
