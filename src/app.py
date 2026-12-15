@@ -168,7 +168,9 @@ def login(teacher: TeacherLogin):
     expected_password = credentials.get(teacher.username)
     if (
         expected_password is None
-        or not hmac.compare_digest(teacher.password, expected_password)
+        or not hmac.compare_digest(
+            teacher.password.encode("utf-8"), expected_password.encode("utf-8")
+        )
     ):
         raise HTTPException(status_code=401, detail="Invalid username or password")
 
